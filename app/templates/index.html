@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Dashboard</h2>
+<div class="row">
+    <div class="col-md-3"><div class="card"><div class="card-body"><h5>Total</h5><p class="display-6">{{ total }}</p></div></div></div>
+    <div class="col-md-3"><div class="card bg-success text-white"><div class="card-body"><h5>PASS</h5><p class="display-6">{{ pass_count }}</p></div></div></div>
+    <div class="col-md-3"><div class="card bg-danger text-white"><div class="card-body"><h5>FAIL</h5><p class="display-6">{{ fail_count }}</p></div></div></div>
+    <div class="col-md-3"><div class="card bg-warning"><div class="card-body"><h5>REVIEW</h5><p class="display-6">{{ review_count }}</p></div></div></div>
+</div>
+<h4 class="mt-4">Recent Inspections</h4>
+<table class="table table-striped">
+    <thead><tr><th>Date</th><th>Driver</th><th>Truck</th><th>Score</th><th>Critical</th><th>Status</th><th>Action</th></tr></thead>
+    <tbody>
+        {% for insp in inspections %}
+        <tr>
+            <td>{{ insp.date.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td>{{ insp.driver.name if insp.driver else 'N/A' }}</td>
+            <td>{{ insp.truck.plate if insp.truck else 'N/A' }}</td>
+            <td>{{ insp.score }}%</td>
+            <td>{{ insp.critical_defects }}</td>
+            <td><span class="badge bg-{{ 'success' if insp.final_status=='PASS' else 'danger' if insp.final_status=='FAIL' else 'warning' }}">{{ insp.final_status }}</span></td>
+            <td><a href="{{ url_for('main.view_inspection', id=insp.id) }}" class="btn btn-sm btn-outline-primary">View</a></td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

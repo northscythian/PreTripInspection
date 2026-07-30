@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Trucks</h2>
+<a href="{{ url_for('trucks.add_truck') }}" class="btn btn-primary mb-3">+ Add Truck</a>
+<table class="table table-striped">
+    <thead><tr><th>Plate</th><th>Brand</th><th>Model</th><th>Year</th><th>Odometer</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for t in trucks %}
+        <tr>
+            <td>{{ t.plate }}</td>
+            <td>{{ t.brand or '' }}</td>
+            <td>{{ t.model or '' }}</td>
+            <td>{{ t.year or '' }}</td>
+            <td>{{ t.current_odometer }}</td>
+            <td>
+                <a href="{{ url_for('trucks.edit_truck', id=t.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('trucks.delete_truck', id=t.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

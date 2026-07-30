@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>New Inspection</h2>
+<form method="POST" enctype="multipart/form-data">
+    <div class="row mb-3">
+        <div class="col-md-3">
+            <label for="inspector" class="form-label">Inspector</label>
+            <input type="text" name="inspector" id="inspector" class="form-control">
+        </div>
+        <div class="col-md-3">
+            <label for="driver_id" class="form-label">Driver *</label>
+            <select name="driver_id" id="driver_id" class="form-select" required>
+                <option value="">Select Driver</option>
+                {% for driver in drivers %}
+                <option value="{{ driver.id }}">{{ driver.name }} ({{ driver.phone or '' }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="truck_id" class="form-label">Truck *</label>
+            <select name="truck_id" id="truck_id" class="form-select" required>
+                <option value="">Select Truck</option>
+                {% for truck in trucks %}
+                <option value="{{ truck.id }}">{{ truck.plate }} ({{ truck.brand }} {{ truck.model }})</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3">
+            <label for="odometer" class="form-label">Odometer</label>
+            <input type="number" name="odometer" id="odometer" class="form-control">
+        </div>
+    </div>
+    <div class="row mb-3">
+        <div class="col-md-4">
+            <label for="location" class="form-label">Location</label>
+            <input type="text" name="location" id="location" class="form-control">
+        </div>
+        <div class="col-md-4">
+            <label for="load_status" class="form-label">Load Status</label>
+            <select name="load_status" id="load_status" class="form-select">
+                <option value="Loaded">Loaded</option>
+                <option value="Empty">Empty</option>
+                <option value="Partial">Partial</option>
+            </select>
+        </div>
+        <div class="col-md-4">
+            <label for="notes" class="form-label">Notes</label>
+            <input type="text" name="notes" id="notes" class="form-control">
+        </div>
+    </div>
+    <hr>
+    <h4>Inspection Checklist</h4>
+    {% for entry in items %}
+    <div class="row mb-2 align-items-center">
+        <div class="col-md-4">{{ entry.section }} – {{ entry.item }}</div>
+        <div class="col-md-3">
+            <select name="item_{{ loop.index0 }}" class="form-select">
+                <option value="OK">OK</option>
+                <option value="Defect">Defect</option>
+                <option value="Needs Attention">Needs Attention</option>
+                <option value="N/A">N/A</option>
+            </select>
+        </div>
+        <div class="col-md-2">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" name="item_{{ loop.index0 }}_critical" value="on">
+                <label class="form-check-label">Critical</label>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <input type="file" name="photos" class="form-control" accept="image/*" multiple>
+        </div>
+    </div>
+    {% endfor %}
+    <div class="mt-4">
+        <button type="submit" class="btn btn-primary">💾 Save Inspection</button>
+        <a href="{{ url_for('main.index') }}" class="btn btn-secondary">Cancel</a>
+    </div>
+</form>
+{% endblock %}

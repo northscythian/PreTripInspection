@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Edit' if driver else 'Add' }} Driver</h2>
+<form method="POST">
+    <div class="mb-3">
+        <label for="name" class="form-label">Name *</label>
+        <input type="text" name="name" id="name" class="form-control" value="{{ driver.name if driver else '' }}" required>
+    </div>
+    <div class="mb-3">
+        <label for="phone" class="form-label">Phone</label>
+        <input type="text" name="phone" id="phone" class="form-control" value="{{ driver.phone if driver else '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="telegram" class="form-label">Telegram</label>
+        <input type="text" name="telegram" id="telegram" class="form-control" value="{{ driver.telegram if driver else '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="notes" class="form-label">Notes</label>
+        <textarea name="notes" id="notes" class="form-control">{{ driver.notes if driver else '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{{ url_for('drivers.drivers_list') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}

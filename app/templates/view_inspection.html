@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Inspection Details</h2>
+<p><strong>Driver:</strong> {{ inspection.driver.name if inspection.driver else 'N/A' }}</p>
+<p><strong>Truck:</strong> {{ inspection.truck.plate if inspection.truck else 'N/A' }}</p>
+<p><strong>Date:</strong> {{ inspection.date.strftime('%Y-%m-%d %H:%M') }}</p>
+<p><strong>Score:</strong> {{ inspection.score }}%</p>
+<p><strong>Status:</strong> {{ inspection.final_status }}</p>
+<h5>Items</h5>
+<table class="table table-sm">
+    <thead><tr><th>Item</th><th>Status</th><th>Critical</th></tr></thead>
+    <tbody>
+        {% for item, data in items_data.items() %}
+        <tr><td>{{ item }}</td><td>{{ data.status }}</td><td>{{ '✅' if data.critical else '' }}</td></tr>
+        {% endfor %}
+    </tbody>
+</table>
+<a href="{{ url_for('main.log') }}" class="btn btn-secondary">Back to Log</a>
+{% endblock %}

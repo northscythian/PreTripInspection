@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Drivers</h2>
+<a href="{{ url_for('drivers.add_driver') }}" class="btn btn-primary mb-3">+ Add Driver</a>
+<table class="table table-striped">
+    <thead><tr><th>Name</th><th>Phone</th><th>Telegram</th><th>Actions</th></tr></thead>
+    <tbody>
+        {% for d in drivers %}
+        <tr>
+            <td>{{ d.name }}</td>
+            <td>{{ d.phone or '' }}</td>
+            <td>{{ d.telegram or '' }}</td>
+            <td>
+                <a href="{{ url_for('drivers.edit_driver', id=d.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                <a href="{{ url_for('drivers.delete_driver', id=d.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}

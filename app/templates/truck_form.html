@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>{{ 'Edit' if truck else 'Add' }} Truck</h2>
+<form method="POST" enctype="multipart/form-data">
+    <div class="mb-3">
+        <label for="plate" class="form-label">Plate *</label>
+        <input type="text" name="plate" id="plate" class="form-control" value="{{ truck.plate if truck else '' }}" required>
+    </div>
+    <div class="row">
+        <div class="col-md-4"><label for="brand" class="form-label">Brand</label><input type="text" name="brand" id="brand" class="form-control" value="{{ truck.brand if truck else '' }}"></div>
+        <div class="col-md-4"><label for="model" class="form-label">Model</label><input type="text" name="model" id="model" class="form-control" value="{{ truck.model if truck else '' }}"></div>
+        <div class="col-md-4"><label for="year" class="form-label">Year</label><input type="number" name="year" id="year" class="form-control" value="{{ truck.year if truck else '' }}"></div>
+    </div>
+    <div class="mb-3">
+        <label for="vin" class="form-label">VIN</label>
+        <input type="text" name="vin" id="vin" class="form-control" value="{{ truck.vin if truck else '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="current_odometer" class="form-label">Current Odometer</label>
+        <input type="number" name="current_odometer" id="current_odometer" class="form-control" value="{{ truck.current_odometer if truck else 0 }}">
+    </div>
+    <div class="mb-3">
+        <label for="reg_photo" class="form-label">Registration Photo</label>
+        <input type="file" name="reg_photo" id="reg_photo" class="form-control">
+    </div>
+    <div class="mb-3">
+        <label for="notes" class="form-label">Notes</label>
+        <textarea name="notes" id="notes" class="form-control">{{ truck.notes if truck else '' }}</textarea>
+    </div>
+    <button type="submit" class="btn btn-primary">Save</button>
+    <a href="{{ url_for('trucks.trucks_list') }}" class="btn btn-secondary">Cancel</a>
+</form>
+{% endblock %}
