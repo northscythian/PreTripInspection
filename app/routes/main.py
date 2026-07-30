@@ -1,7 +1,9 @@
-from flask import Blueprint, render_template
-from app.models import Inspection, MaintenanceTask, DriverDocument
+from flask import Blueprint, render_template, send_file
+from app.models import Inspection, MaintenanceTask, DriverDocument, Truck, Driver
 from app.extensions import db
 from datetime import datetime, timedelta
+import io
+import openpyxl
 
 main_bp = Blueprint('main', __name__)
 
@@ -41,3 +43,67 @@ def view_inspection(id):
     inspection = Inspection.query.get_or_404(id)
     items_data = json.loads(inspection.items_json)
     return render_template('view_inspection.html', inspection=inspection, items_data=items_data)
+
+# ------------------------------------------------------------
+#  Экспорт в Excel
+# ------------------------------------------------------------
+
+@main_bp.route('/export/inspections')
+def export_inspections():
+    inspections = Inspection.query.all()
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = 'Inspections'
+    headers = ['ID', 'Date', 'Inspector', 'Driver', 'Truck', 'Location', 'Load', 'Odometer', 'Score', 'Defects', 'Critical', 'Status']
+    ws.append(headers)
+    for i in inspections:
+        ws.append([
+            i.id,
+            i.date.strftime('%Y-%m-%d %H:%M'),
+            i.inspector,
+            i.driver.name if i.driver else '',
+            i.truck.plate if i.truck else '',
+            i.location,
+            i.load_status,
+            i.odometer,
+            i.score,
+            i.defects,
+            i.critical_defects,
+            i.final_status
+        ])
+    for col in range(1, len(headers)+1):
+        ws.column_dimensions[chr(64+col)].width = 15
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return send_file(output, download_name='inspections.xlsx', as_attachment=True)
+
+@main_bp.route('/export/trucks')
+def export_trucks():
+    trucks = Truck.query.all()
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = 'Trucks'
+    headers = ['Plate', 'Brand', 'Model', 'Year', 'VIN', 'Current Odometer', 'Notes']
+    ws.append(headers)
+    for t in trucks:
+        ws.append([t.plate, t.brand, t.model, t.year, t.vin, t.current_odometer, t.notes])
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return send_file(output, download_name='trucks.xlsx', as_attachment=True)
+
+@main_bp.route('/export/drivers')
+def export_drivers():
+    drivers = Driver.query.all()
+    wb = openpyxl.Workbook()
+    ws = wb.active
+    ws.title = 'Drivers'
+    headers = ['Name', 'Phone', 'Telegram', 'Notes']
+    ws.append(headers)
+    for d in drivers:
+        ws.append([d.name, d.phone, d.telegram, d.notes])
+    output = io.BytesIO()
+    wb.save(output)
+    output.seek(0)
+    return send_file(output, download_name='drivers.xlsx', as_attachment=True)
