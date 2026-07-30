@@ -106,18 +106,27 @@ def new_inspection():
         db.session.add(inspection)
         db.session.commit()
 
-        # --- Обработка фото ---
+        # --- Обработка фото (сохранение в папку трака) ---
         uploaded_files = request.files.getlist('photos')
-        for file in uploaded_files:
-            if file and file.filename:
-                filename = secure_filename(file.filename)
-                timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
-                filename = f"{timestamp}_{filename}"
-                filepath = os.path.join(current_app.config['UPLOAD_FOLDER'], filename)
-                file.save(filepath)
-                photo = InspectionPhoto(inspection_id=inspection.id, file_path=filename)
-                db.session.add(photo)
-        db.session.commit()
+        if uploaded_files and any(f.filename for f in uploaded_files):
+            # Создаём папку: uploads/trucks/{truck_id}/{inspection_id}/
+            truck_folder = os.path.join(current_app.config['UPLOAD_FOLDER'], 'trucks', str(truck_id), str(inspection.id))
+            os.makedirs(truck_folder, exist_ok=True)
+            
+            for file in uploaded_files:
+                if file and file.filename:
+                    filename = secure_filename(file.filename)
+                    timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
+                    # Добавляем timestamp, чтобы избежать конфликтов имён
+                    name, ext = os.path.splitext(filename)
+                    new_filename = f"{timestamp}_{name}{ext}"
+                    filepath = os.path.join(truck_folder, new_filename)
+                    file.save(filepath)
+                    # Сохраняем относительный путь в базе (для удобства)
+                    relative_path = os.path.join('trucks', str(truck_id), str(inspection.id), new_filename)
+                    photo = InspectionPhoto(inspection_id=inspection.id, file_path=relative_path)
+                    db.session.add(photo)
+            db.session.commit()
 
         # --- Автоматическое создание задач ТО ---
         check_and_create_tasks(truck)
