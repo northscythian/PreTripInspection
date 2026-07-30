@@ -9,9 +9,23 @@ from datetime import datetime
 
 inspections_bp = Blueprint('inspections', __name__)
 
-# список пунктов – можно вынести в отдельный файл
+# Полный список пунктов инспекции (15 разделов)
 INSPECTION_ITEMS = [
-    # ... (полный список из предыдущих версий)
+    {'section': '1. Driver Documents', 'items': ['CDL License', 'Medical Card', 'Logbook / ELD']},
+    {'section': '2. Emergency Equipment', 'items': ['Fire Extinguisher', 'Triangles (3)', 'Spare Fuses']},
+    {'section': '3. Engine Compartment', 'items': ['Oil Level', 'Coolant Level', 'Belts & Hoses', 'Leaks']},
+    {'section': '4. Front of Tractor', 'items': ['Hood / Grille', 'Headlights (High/Low)', 'Turn Signals']},
+    {'section': '5. Driver Side', 'items': ['Left Steer Tire', 'Left Steer Rim', 'Left Mirror', 'Suspension', 'Brake Hose']},
+    {'section': '6. Passenger Side', 'items': ['Right Steer Tire', 'Right Steer Rim', 'Right Mirror', 'Suspension', 'Brake Hose']},
+    {'section': '7. Rear of Tractor', 'items': ['Brake Lights', 'Turn Signals', 'Mud Flaps']},
+    {'section': '8. Coupling System', 'items': ['Fifth Wheel (Lubricated)', 'Kingpin (Locked)', 'Air Lines (Glad Hands)', 'Electrical Cable', 'Safety Chains']},
+    {'section': '9. Trailer Front', 'items': ['Landing Gear (Raised)', 'ABS Light']},
+    {'section': '10. Trailer Driver Side', 'items': ['Drive Tires (1-3)', 'Rims', 'Marker Lights', 'DOT Tape']},
+    {'section': '11. Trailer Rear', 'items': ['Brake Lights', 'Turn Signals', 'Doors / Latches', 'Cargo Securement']},
+    {'section': '12. Trailer Passenger Side', 'items': ['Drive Tires (4-6)', 'Rims', 'Marker Lights']},
+    {'section': '13. In-Cab Inspection', 'items': ['Seat Belts', 'Horn (Air/Electric)', 'Wipers / Washers', 'Gauges', 'No Warning Lights']},
+    {'section': '14. Air Brake Test', 'items': ['Builds to 120-140 psi', 'Static Leak < 4 psi/min', 'Low Pressure Warning 55-60 psi', 'Parking Brake < 40 psi']},
+    {'section': '15. Road Test', 'items': ['Smooth Acceleration', 'Straight-Line Braking', 'No Pulling to Side']}
 ]
 
 def flatten_items():
