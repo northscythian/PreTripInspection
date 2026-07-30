@@ -1,6 +1,82 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>📊 Dashboard</h2>
+
+<!-- ===== Блок напоминаний ===== -->
+<div class="row mb-4">
+    {% if expiring_docs or upcoming_maintenance or pending_tasks %}
+        <div class="col-12">
+            <div class="card border-warning">
+                <div class="card-header bg-warning text-dark">
+                    <i class="fas fa-bell"></i> Reminders & Notifications
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <!-- Истекающие документы -->
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-id-card text-danger"></i> Expiring Documents</h6>
+                            {% if expiring_docs %}
+                                <ul class="list-unstyled small">
+                                    {% for doc in expiring_docs %}
+                                        <li class="mb-1">
+                                            <span class="badge bg-warning text-dark">{{ doc.doc_type }}</span>
+                                            {{ doc.driver.name }} – expires {{ doc.expiry_date.strftime('%Y-%m-%d') }}
+                                            ({{ (doc.expiry_date - now).days }} days)
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted small">No documents expiring soon.</p>
+                            {% endif %}
+                        </div>
+                        <!-- Приближающееся ТО -->
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-wrench text-primary"></i> Upcoming Maintenance</h6>
+                            {% if upcoming_maintenance %}
+                                <ul class="list-unstyled small">
+                                    {% for item in upcoming_maintenance %}
+                                        <li class="mb-1">
+                                            <span class="badge bg-primary">{{ item.type }}</span>
+                                            Truck {{ item.truck }} – due in {{ item.remaining }} km
+                                            ({{ item.current_km }}/{{ item.due_km }})
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted small">No maintenance due soon.</p>
+                            {% endif %}
+                        </div>
+                        <!-- Невыполненные задачи ТО -->
+                        <div class="col-md-4">
+                            <h6><i class="fas fa-tasks text-success"></i> Pending Tasks</h6>
+                            {% if pending_tasks %}
+                                <ul class="list-unstyled small">
+                                    {% for task in pending_tasks %}
+                                        <li class="mb-1">
+                                            <span class="badge bg-danger">{{ task.type }}</span>
+                                            Truck {{ task.truck.plate }} – {{ task.description }}
+                                            <a href="{{ url_for('maintenance.complete_task', task_id=task.id) }}" class="btn btn-sm btn-outline-success ms-1">✓ Complete</a>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                            {% else %}
+                                <p class="text-muted small">No pending tasks.</p>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% else %}
+        <div class="col-12">
+            <div class="alert alert-info" role="alert">
+                <i class="fas fa-info-circle"></i> No upcoming reminders or tasks. Everything is up to date!
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- ===== Статистика ===== -->
 <div class="row mb-4">
     <div class="col-6 col-md-3">
         <div class="card text-center">
@@ -36,6 +112,7 @@
     </div>
 </div>
 
+<!-- ===== Последние проверки ===== -->
 <h4>📋 Recent Inspections</h4>
 <table class="table table-striped table-responsive">
     <thead><tr><th>Date</th><th>Driver</th><th>Truck</th><th>Score</th><th>Critical</th><th>Status</th><th>Action</th></tr></thead>
@@ -54,6 +131,7 @@
     </tbody>
 </table>
 
+<!-- ===== Экспорт ===== -->
 <hr>
 <div class="row mt-4">
     <div class="col-12">

@@ -1,5 +1,5 @@
 from flask import Blueprint, render_template, send_file
-from app.models import Inspection, MaintenanceTask, DriverDocument, Truck, Driver
+from app.models import Inspection, MaintenanceTask, DriverDocument, Truck, Driver, Maintenance
 from app.extensions import db
 from datetime import datetime, timedelta
 import io
@@ -15,13 +15,47 @@ def index():
     fail_count = Inspection.query.filter_by(final_status='FAIL').count()
     review_count = Inspection.query.filter_by(final_status='REVIEW').count()
 
-    # Напоминания по ТО (задачи)
-    pending_tasks = MaintenanceTask.query.filter_by(completed=False).all()
+    # --- Напоминания ---
 
-    # Документы с истекающим сроком (в течение 30 дней)
+    # 1. Документы с истекающим сроком (в течение 30 дней)
     today = datetime.utcnow()
     threshold = today + timedelta(days=30)
-    expiring_docs = DriverDocument.query.filter(DriverDocument.expiry_date <= threshold, DriverDocument.expiry_date >= today).all()
+    expiring_docs = DriverDocument.query.filter(
+        DriverDocument.expiry_date <= threshold,
+        DriverDocument.expiry_date >= today
+    ).all()
+
+    # 2. Приближающееся ТО (замена масла/резины – если до следующего ТО осталось менее 5000 км)
+    upcoming_maintenance = []
+    trucks = Truck.query.all()
+    for truck in trucks:
+        # Берём последнюю запись ТО типа 'oil' или 'tires'
+        last_oil = Maintenance.query.filter_by(truck_id=truck.id, type='oil').order_by(Maintenance.date.desc()).first()
+        last_tires = Maintenance.query.filter_by(truck_id=truck.id, type='tires').order_by(Maintenance.date.desc()).first()
+
+        if last_oil and last_oil.next_due_odometer:
+            remaining = last_oil.next_due_odometer - truck.current_odometer
+            if remaining < 5000 and remaining > 0:
+                upcoming_maintenance.append({
+                    'truck': truck.plate,
+                    'type': 'Oil change',
+                    'due_km': last_oil.next_due_odometer,
+                    'current_km': truck.current_odometer,
+                    'remaining': remaining
+                })
+        if last_tires and last_tires.next_due_odometer:
+            remaining = last_tires.next_due_odometer - truck.current_odometer
+            if remaining < 5000 and remaining > 0:
+                upcoming_maintenance.append({
+                    'truck': truck.plate,
+                    'type': 'Tires replacement',
+                    'due_km': last_tires.next_due_odometer,
+                    'current_km': truck.current_odometer,
+                    'remaining': remaining
+                })
+
+    # 3. Невыполненные задачи ТО
+    pending_tasks = MaintenanceTask.query.filter_by(completed=False).all()
 
     return render_template('index.html',
                            inspections=inspections,
@@ -29,8 +63,9 @@ def index():
                            pass_count=pass_count,
                            fail_count=fail_count,
                            review_count=review_count,
-                           pending_tasks=pending_tasks,
-                           expiring_docs=expiring_docs)
+                           expiring_docs=expiring_docs,
+                           upcoming_maintenance=upcoming_maintenance,
+                           pending_tasks=pending_tasks)
 
 @main_bp.route('/log')
 def log():
