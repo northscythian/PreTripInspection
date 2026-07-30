@@ -9,21 +9,21 @@ from datetime import datetime
 
 inspections_bp = Blueprint('inspections', __name__)
 
-# Полный список пунктов инспекции (15 разделов)
+# Обновлённый список пунктов инспекции (15 разделов)
 INSPECTION_ITEMS = [
     {'section': '1. Driver Documents', 'items': ['CDL License', 'Medical Card', 'Logbook / ELD']},
     {'section': '2. Emergency Equipment', 'items': ['Fire Extinguisher', 'Triangles (3)', 'Spare Fuses']},
-    {'section': '3. Engine Compartment', 'items': ['Oil Level', 'Coolant Level', 'Belts & Hoses', 'Leaks']},
-    {'section': '4. Front of Tractor', 'items': ['Hood / Grille', 'Headlights (High/Low)', 'Turn Signals']},
-    {'section': '5. Driver Side', 'items': ['Left Steer Tire', 'Left Steer Rim', 'Left Mirror', 'Suspension', 'Brake Hose']},
-    {'section': '6. Passenger Side', 'items': ['Right Steer Tire', 'Right Steer Rim', 'Right Mirror', 'Suspension', 'Brake Hose']},
+    {'section': '3. Engine Compartment', 'items': ['Oil Level', 'Coolant Level', 'Belts & Hoses', 'Leaks (Oil/Fluid)']},
+    {'section': '4. Front of Tractor', 'items': ['Hood / Grille', 'Headlights (High/Low)', 'Turn Signals', 'Windshield (Cracks/Chips)']},
+    {'section': '5. Driver Side', 'items': ['Left Steer Tire (Tread/Pressure/Damage)', 'Left Steer Rim', 'Left Mirror', 'Suspension (Leaf/Pneumatic)', 'Brake Hose']},
+    {'section': '6. Passenger Side', 'items': ['Right Steer Tire (Tread/Pressure/Damage)', 'Right Steer Rim', 'Right Mirror', 'Suspension (Leaf/Pneumatic)', 'Brake Hose']},
     {'section': '7. Rear of Tractor', 'items': ['Brake Lights', 'Turn Signals', 'Mud Flaps']},
     {'section': '8. Coupling System', 'items': ['Fifth Wheel (Lubricated)', 'Kingpin (Locked)', 'Air Lines (Glad Hands)', 'Electrical Cable', 'Safety Chains']},
     {'section': '9. Trailer Front', 'items': ['Landing Gear (Raised)', 'ABS Light']},
-    {'section': '10. Trailer Driver Side', 'items': ['Drive Tires (1-3)', 'Rims', 'Marker Lights', 'DOT Tape']},
+    {'section': '10. Trailer Driver Side', 'items': ['Drive Tires (1-3) (Tread/Pressure/Damage)', 'Rims', 'Marker Lights', 'DOT Tape']},
     {'section': '11. Trailer Rear', 'items': ['Brake Lights', 'Turn Signals', 'Doors / Latches', 'Cargo Securement']},
-    {'section': '12. Trailer Passenger Side', 'items': ['Drive Tires (4-6)', 'Rims', 'Marker Lights']},
-    {'section': '13. In-Cab Inspection', 'items': ['Seat Belts', 'Horn (Air/Electric)', 'Wipers / Washers', 'Gauges', 'No Warning Lights']},
+    {'section': '12. Trailer Passenger Side', 'items': ['Drive Tires (4-6) (Tread/Pressure/Damage)', 'Rims', 'Marker Lights']},
+    {'section': '13. In-Cab Inspection', 'items': ['Seat Belts', 'Horn (Air/Electric)', 'Wipers / Washers', 'Gauges (Oil/Temp)', 'No Warning Lights', 'Steering Play (Excessive > 10 deg)']},
     {'section': '14. Air Brake Test', 'items': ['Builds to 120-140 psi', 'Static Leak < 4 psi/min', 'Low Pressure Warning 55-60 psi', 'Parking Brake < 40 psi']},
     {'section': '15. Road Test', 'items': ['Smooth Acceleration', 'Straight-Line Braking', 'No Pulling to Side']}
 ]
@@ -109,7 +109,6 @@ def new_inspection():
         # --- Обработка фото (сохранение в папку трака) ---
         uploaded_files = request.files.getlist('photos')
         if uploaded_files and any(f.filename for f in uploaded_files):
-            # Создаём папку: uploads/trucks/{truck_id}/{inspection_id}/
             truck_folder = os.path.join(current_app.config['UPLOAD_FOLDER'], 'trucks', str(truck_id), str(inspection.id))
             os.makedirs(truck_folder, exist_ok=True)
             
@@ -117,12 +116,10 @@ def new_inspection():
                 if file and file.filename:
                     filename = secure_filename(file.filename)
                     timestamp = datetime.utcnow().strftime('%Y%m%d%H%M%S')
-                    # Добавляем timestamp, чтобы избежать конфликтов имён
                     name, ext = os.path.splitext(filename)
                     new_filename = f"{timestamp}_{name}{ext}"
                     filepath = os.path.join(truck_folder, new_filename)
                     file.save(filepath)
-                    # Сохраняем относительный путь в базе (для удобства)
                     relative_path = os.path.join('trucks', str(truck_id), str(inspection.id), new_filename)
                     photo = InspectionPhoto(inspection_id=inspection.id, file_path=relative_path)
                     db.session.add(photo)
