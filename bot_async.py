@@ -1,11 +1,12 @@
 import os
 import io
+import time  # <-- ДОБАВЛЕНО
 from datetime import datetime
 from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
 from telegram.ext import Application, CommandHandler, MessageHandler, CallbackQueryHandler, filters, ContextTypes
 from app import create_app
 from app.models import db, Inspection, InspectionStep, Driver, Truck
-from app.config import Config  # <-- импортируем Config
+from app.config import Config
 from sqlalchemy import func
 
 # Импорты для PDF
@@ -17,8 +18,8 @@ from reportlab.lib.units import inch
 from reportlab.lib.enums import TA_LEFT
 
 # ===== SETTINGS =====
-TOKEN = Config.BOT_TOKEN          # <-- берём из Config
-ADMIN_CHAT_ID = Config.ADMIN_CHAT_ID  # <-- берём из Config
+TOKEN = Config.BOT_TOKEN
+ADMIN_CHAT_ID = Config.ADMIN_CHAT_ID
 
 # ===== FLASK INIT =====
 app = create_app()
@@ -613,19 +614,25 @@ async def cancel(update: Update, context: ContextTypes.DEFAULT_TYPE):
     await send_message(context, chat_id, "❌ Operation cancelled.")
     context.user_data.clear()
 
-# ===== MAIN =====
+# ===== MAIN (исправленная) =====
 def main():
-    application = Application.builder().token(TOKEN).build()
+    while True:
+        try:
+            application = Application.builder().token(TOKEN).build()
 
-    application.add_handler(CommandHandler("start", start))
-    application.add_handler(CommandHandler("cancel", cancel))
-    application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
-    application.add_handler(MessageHandler(filters.PHOTO, handle_photo))
-    application.add_handler(MessageHandler(filters.VIDEO, handle_video))
-    application.add_handler(CallbackQueryHandler(road_callback, pattern="^road_"))
+            application.add_handler(CommandHandler("start", start))
+            application.add_handler(CommandHandler("cancel", cancel))
+            application.add_handler(MessageHandler(filters.TEXT & ~filters.COMMAND, handle_text))
+            application.add_handler(MessageHandler(filters.PHOTO, handle_photo))
+            application.add_handler(MessageHandler(filters.VIDEO, handle_video))
+            application.add_handler(CallbackQueryHandler(road_callback, pattern="^road_"))
 
-    application.run_polling()
-    print("🤖 Bot started and listening...")
+            print("🤖 Bot started and listening...")
+            application.run_polling(poll_interval=1.0, timeout=60)
+        except Exception as e:
+            print(f"❌ Bot crashed with error: {e}")
+            print("🔄 Restarting in 10 seconds...")
+            time.sleep(10)
 
 if __name__ == '__main__':
     main()
