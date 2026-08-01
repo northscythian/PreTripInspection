@@ -1,5 +1,4 @@
 from flask import Blueprint, render_template, send_file, request, current_app, flash, redirect, url_for
-from flask_login import login_required, current_user
 from app.models import Inspection, MaintenanceTask, DriverDocument, Truck, Driver, Maintenance, InspectionStep
 from app.extensions import db
 from datetime import datetime, timedelta
@@ -19,7 +18,6 @@ main_bp = Blueprint('main', __name__)
 # ============================
 
 @main_bp.route('/')
-@login_required
 def index():
     # ---- Статистика ----
     total_inspections = Inspection.query.count()
@@ -79,7 +77,6 @@ def index():
 # ============================
 
 @main_bp.route('/log')
-@login_required
 def log():
     date_from = request.args.get('date_from', '')
     date_to = request.args.get('date_to', '')
@@ -130,7 +127,6 @@ def log():
 # ============================
 
 @main_bp.route('/inspection/<int:id>')
-@login_required
 def view_inspection(id):
     import json
     inspection = Inspection.query.get_or_404(id)
@@ -142,7 +138,6 @@ def view_inspection(id):
 # ============================
 
 @main_bp.route('/export/inspections')
-@login_required
 def export_inspections():
     date_from = request.args.get('date_from', '')
     date_to = request.args.get('date_to', '')
@@ -202,7 +197,6 @@ def export_inspections():
     return send_file(output, download_name='inspections.xlsx', as_attachment=True)
 
 @main_bp.route('/export/trucks')
-@login_required
 def export_trucks():
     trucks = Truck.query.all()
     wb = openpyxl.Workbook()
@@ -218,7 +212,6 @@ def export_trucks():
     return send_file(output, download_name='trucks.xlsx', as_attachment=True)
 
 @main_bp.route('/export/drivers')
-@login_required
 def export_drivers():
     drivers = Driver.query.all()
     wb = openpyxl.Workbook()
@@ -238,7 +231,6 @@ def export_drivers():
 # ============================
 
 @main_bp.route('/inspection/<int:id>/report')
-@login_required
 def inspection_report(id):
     inspection = Inspection.query.get_or_404(id)
     steps = InspectionStep.query.filter_by(inspection_id=id).order_by(InspectionStep.step_number).all()
@@ -304,7 +296,6 @@ def inspection_report(id):
 # ============================
 
 @main_bp.route('/inspection/<int:id>/delete', methods=['POST'])
-@login_required
 def delete_inspection(id):
     inspection = Inspection.query.get_or_404(id)
     db.session.delete(inspection)
