@@ -5,14 +5,29 @@
     <a href="{{ url_for('drivers.add_driver') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Add Driver</a>
     <a href="{{ url_for('main.export_drivers') }}" class="btn btn-success"><i class="fas fa-file-excel"></i> Export to Excel</a>
 </div>
+
+{% if drivers %}
 <table class="table table-striped table-responsive">
-    <thead><tr><th>Name</th><th>Phone</th><th>Telegram</th><th>Actions</th></tr></thead>
+    <thead>
+        <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Phone</th>
+            <th>Telegram</th>
+            <th>CDL Expiry</th>
+            <th>Medical Expiry</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
     <tbody>
         {% for d in drivers %}
         <tr>
+            <td>{{ d.personal_id }}</td>
             <td>{{ d.name }}</td>
             <td>{{ d.phone or '' }}</td>
             <td>{{ d.telegram or '' }}</td>
+            <td>{{ d.cdl_expiry.strftime('%Y-%m-%d') if d.cdl_expiry else '' }}</td>
+            <td>{{ d.medical_expiry.strftime('%Y-%m-%d') if d.medical_expiry else '' }}</td>
             <td>
                 <a href="{{ url_for('drivers.edit_driver', id=d.id) }}" class="btn btn-sm btn-warning">Edit</a>
                 <a href="{{ url_for('drivers.delete_driver', id=d.id) }}" class="btn btn-sm btn-danger" onclick="return confirm('Delete?')">Delete</a>
@@ -21,4 +36,10 @@
         {% endfor %}
     </tbody>
 </table>
+{% else %}
+<div class="alert alert-info">
+    <i class="fas fa-info-circle"></i> No drivers found. 
+    <a href="{{ url_for('drivers.add_driver') }}">Add your first driver</a>.
+</div>
+{% endif %}
 {% endblock %}

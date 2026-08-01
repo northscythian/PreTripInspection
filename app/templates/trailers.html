@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Trailers</h1>
+    <a href="{{ url_for('trailers.new') }}" class="btn btn-primary mb-3">Add Trailer</a>
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Plate</th>
+                <th>Truck</th>
+                <th>Brand</th>
+                <th>Model</th>
+                <th>Year</th>
+                <th>VIN</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trailer in trailers %}
+            <tr>
+                <td>{{ trailer.id }}</td>
+                <td>{{ trailer.plate }}</td>
+                <td>{{ trailer.truck.plate if trailer.truck else 'N/A' }}</td>
+                <td>{{ trailer.brand or '-' }}</td>
+                <td>{{ trailer.model or '-' }}</td>
+                <td>{{ trailer.year or '-' }}</td>
+                <td>{{ trailer.vin or '-' }}</td>
+                <td>
+                    <a href="{{ url_for('trailers.edit', id=trailer.id) }}" class="btn btn-sm btn-warning">Edit</a>
+                    <form method="POST" action="{{ url_for('trailers.delete', id=trailer.id) }}" style="display:inline;">
+                        <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('Delete this trailer?')">Delete</button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}

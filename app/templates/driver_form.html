@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>{{ 'Edit' if driver else 'Add' }} Driver</h2>
-<form method="POST">
+<form method="POST" action="{{ url_for('drivers.add_driver') }}">
     <div class="mb-3">
         <label for="name" class="form-label">Name *</label>
         <input type="text" name="name" id="name" class="form-control" value="{{ driver.name if driver else '' }}" required>
@@ -13,6 +13,14 @@
     <div class="mb-3">
         <label for="telegram" class="form-label">Telegram</label>
         <input type="text" name="telegram" id="telegram" class="form-control" value="{{ driver.telegram if driver else '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="cdl_expiry" class="form-label">CDL License Expiry Date</label>
+        <input type="date" name="cdl_expiry" id="cdl_expiry" class="form-control" value="{{ driver.cdl_expiry.strftime('%Y-%m-%d') if driver and driver.cdl_expiry else '' }}">
+    </div>
+    <div class="mb-3">
+        <label for="medical_expiry" class="form-label">Medical Card Expiry Date</label>
+        <input type="date" name="medical_expiry" id="medical_expiry" class="form-control" value="{{ driver.medical_expiry.strftime('%Y-%m-%d') if driver and driver.medical_expiry else '' }}">
     </div>
     <div class="mb-3">
         <label for="notes" class="form-label">Notes</label>

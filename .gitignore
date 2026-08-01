@@ -1,0 +1,17 @@
+.env
+.env
+venv/
+venv_bot/
+__pycache__/
+*.pyc
+instance/
+*.db
+*.sqlite
+app/uploads/
+app/static/uploads/
+*.log
+.vscode/
+.idea/
+*.swp
+*.swo
+.idea/

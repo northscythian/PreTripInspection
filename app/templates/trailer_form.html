@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>{{ 'Edit' if trailer else 'Add' }} Trailer</h1>
+    <form method="POST">
+        <div class="mb-3">
+            <label class="form-label">Plate *</label>
+            <input type="text" name="plate" class="form-control" value="{{ trailer.plate if trailer else '' }}" required>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Truck *</label>
+            <select name="truck_id" class="form-select" required>
+                <option value="">Select Truck</option>
+                {% for truck in trucks %}
+                <option value="{{ truck.id }}" {% if trailer and trailer.truck_id == truck.id %}selected{% endif %}>
+                    {{ truck.plate }} ({{ truck.brand }} {{ truck.model }})
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Brand</label>
+            <input type="text" name="brand" class="form-control" value="{{ trailer.brand if trailer else '' }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Model</label>
+            <input type="text" name="model" class="form-control" value="{{ trailer.model if trailer else '' }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Year</label>
+            <input type="number" name="year" class="form-control" value="{{ trailer.year if trailer else '' }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">VIN</label>
+            <input type="text" name="vin" class="form-control" value="{{ trailer.vin if trailer else '' }}">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea name="notes" class="form-control" rows="3">{{ trailer.notes if trailer else '' }}</textarea>
+        </div>
+        <button type="submit" class="btn btn-success">Save</button>
+        <a href="{{ url_for('trailers.index') }}" class="btn btn-secondary">Cancel</a>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,160 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1><i class="fas fa-chart-pie"></i> Dashboard</h1>
+    <p class="text-muted">Welcome to Fleet Manager</p>
+
+    <!-- Карточки статистики -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-3">
+            <div class="card text-white bg-primary">
+                <div class="card-body">
+                    <h5 class="card-title">Total Inspections</h5>
+                    <h2 class="display-4">{{ total_inspections }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-success">
+                <div class="card-body">
+                    <h5 class="card-title">Today</h5>
+                    <h2 class="display-4">{{ today_inspections }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-info">
+                <div class="card-body">
+                    <h5 class="card-title">Drivers</h5>
+                    <h2 class="display-4">{{ total_drivers }}</h2>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card text-white bg-warning">
+                <div class="card-body">
+                    <h5 class="card-title">Trucks</h5>
+                    <h2 class="display-4">{{ total_trucks }}</h2>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Статусы инспекций -->
+    <div class="row g-4 mb-4">
+        <div class="col-md-4">
+            <div class="card border-success">
+                <div class="card-body">
+                    <h5 class="card-title text-success">✅ PASS</h5>
+                    <h3>{{ pass_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">⚠️ REVIEW</h5>
+                    <h3>{{ review_count }}</h3>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">❌ FAIL</h5>
+                    <h3>{{ fail_count }}</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- График за 7 дней -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h5 class="card-title">Last 7 Days</h5>
+            <div class="d-flex align-items-end" style="height: 200px;">
+                {% if counts %}
+                    {% set max_count = counts|max %}
+                    {% for i in range(dates|length) %}
+                    <div class="text-center mx-2" style="flex:1;">
+                        <div style="height: {{ (counts[i] / (max_count or 1)) * 180 }}px; background: #007bff; border-radius: 4px; min-height: 5px;"></div>
+                        <small>{{ dates[i] }}</small>
+                        <br><small>{{ counts[i] }}</small>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p class="text-muted">No data for the last 7 days</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Просроченные документы -->
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card border-danger">
+                <div class="card-body">
+                    <h5 class="card-title text-danger">📄 CDL Expiring Soon</h5>
+                    {% if expiring_cdl %}
+                        <ul>
+                        {% for driver in expiring_cdl %}
+                            <li>{{ driver.name }} - {{ driver.cdl_expiry.strftime('%Y-%m-%d') }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">All CDL documents are valid</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card border-warning">
+                <div class="card-body">
+                    <h5 class="card-title text-warning">🏥 Medical Cards Expiring Soon</h5>
+                    {% if expiring_medical %}
+                        <ul>
+                        {% for driver in expiring_medical %}
+                            <li>{{ driver.name }} - {{ driver.medical_expiry.strftime('%Y-%m-%d') }}</li>
+                        {% endfor %}
+                        </ul>
+                    {% else %}
+                        <p class="text-muted">All Medical Cards are valid</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Дополнительно: последние инспекции (опционально) -->
+    {% if recent_inspections %}
+    <div class="card mt-4">
+        <div class="card-body">
+            <h5 class="card-title">Recent Inspections</h5>
+            <table class="table table-sm">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Date</th>
+                        <th>Driver</th>
+                        <th>Truck</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for insp in recent_inspections %}
+                    <tr>
+                        <td><a href="{{ url_for('main.view_inspection', id=insp.id) }}">{{ insp.id }}</a></td>
+                        <td>{{ insp.date.strftime('%Y-%m-%d %H:%M') }}</td>
+                        <td>{{ insp.driver.name if insp.driver else 'Unknown' }}</td>
+                        <td>{{ insp.truck.plate if insp.truck else 'Unknown' }}</td>
+                        <td>{{ insp.final_status }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

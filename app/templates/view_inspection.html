@@ -1,19 +1,104 @@
 {% extends "base.html" %}
 {% block content %}
-<h2>Inspection Details</h2>
-<p><strong>Driver:</strong> {{ inspection.driver.name if inspection.driver else 'N/A' }}</p>
-<p><strong>Truck:</strong> {{ inspection.truck.plate if inspection.truck else 'N/A' }}</p>
-<p><strong>Date:</strong> {{ inspection.date.strftime('%Y-%m-%d %H:%M') }}</p>
-<p><strong>Score:</strong> {{ inspection.score }}%</p>
-<p><strong>Status:</strong> {{ inspection.final_status }}</p>
-<h5>Items</h5>
-<table class="table table-sm">
+<h2>📋 Inspection Details</h2>
+
+<div class="row">
+    <div class="col-md-6">
+        <p><strong>Driver:</strong> {{ inspection.driver.name if inspection.driver else 'N/A' }}</p>
+        <p><strong>Truck:</strong> {{ inspection.truck.plate if inspection.truck else 'N/A' }}</p>
+        <p><strong>Date:</strong> {{ inspection.date.strftime('%Y-%m-%d %H:%M') }}</p>
+        <p><strong>Score:</strong> {{ inspection.score }}%</p>
+        <p><strong>Status:</strong> 
+            <span class="badge bg-{{ 'success' if inspection.final_status=='PASS' else 'danger' if inspection.final_status=='FAIL' else 'warning' }}">
+                {{ inspection.final_status }}
+            </span>
+        </p>
+        {% if inspection.defects is not none %}
+            <p><strong>Defects:</strong> {{ inspection.defects }}</p>
+        {% endif %}
+        {% if inspection.critical_defects is not none %}
+            <p><strong>Critical Defects:</strong> {{ inspection.critical_defects }}</p>
+        {% endif %}
+        <p><strong>Odometer:</strong> {{ inspection.odometer or 'N/A' }}</p>
+        <p><strong>Location:</strong> {{ inspection.location or 'N/A' }}</p>
+        <p><strong>Notes:</strong> {{ inspection.notes or 'N/A' }}</p>
+    </div>
+    <div class="col-md-6 text-end">
+        <a href="{{ url_for('main.inspection_report', id=inspection.id) }}" class="btn btn-primary">
+            <i class="fas fa-file-pdf"></i> Скачать PDF-отчёт
+        </a>
+        <a href="{{ url_for('main.log') }}" class="btn btn-secondary">← Back to Log</a>
+    </div>
+</div>
+
+<hr>
+
+<!-- ===== Если есть шаги (из Telegram-бота) ===== -->
+{% if inspection.steps %}
+<h4>📸 Inspection Steps (with photos)</h4>
+<div class="table-responsive">
+    <table class="table table-striped table-sm">
+        <thead>
+            <tr>
+                <th>#</th>
+                <th>Item</th>
+                <th>Status</th>
+                <th>Pressure</th>
+                <th>Photo</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for step in inspection.steps|sort(attribute='step_number') %}
+            <tr>
+                <td>{{ step.step_number + 1 }}</td>
+                <td>{{ step.item_name }}</td>
+                <td>
+                    <span class="badge bg-{{ 'success' if step.status=='OK' else 'danger' if step.status=='Defect' else 'warning' if step.status=='Needs Attention' else 'secondary' }}">
+                        {{ step.status }}
+                    </span>
+                </td>
+                <td>{% if step.pressure %}{{ step.pressure }} psi{% else %}—{% endif %}</td>
+                <td>
+                    {% if step.photo_path %}
+                        <a href="{{ url_for('static', filename='uploads/' + step.photo_path) }}" target="_blank">
+                            <img src="{{ url_for('static', filename='uploads/' + step.photo_path) }}" 
+                                 alt="Photo" style="max-width: 80px; max-height: 80px; object-fit: cover; border-radius: 4px;">
+                        </a>
+                    {% else %}
+                        —
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+<!-- ===== Если есть items_data (из веб-формы) ===== -->
+{% if items_data %}
+<h4>📋 Items (Web Inspection)</h4>
+<table class="table table-sm table-striped">
     <thead><tr><th>Item</th><th>Status</th><th>Critical</th></tr></thead>
     <tbody>
         {% for item, data in items_data.items() %}
-        <tr><td>{{ item }}</td><td>{{ data.status }}</td><td>{{ '✅' if data.critical else '' }}</td></tr>
+        <tr>
+            <td>{{ item }}</td>
+            <td>
+                <span class="badge bg-{{ 'success' if data.status=='OK' else 'danger' if data.status=='Defect' else 'warning' if data.status=='Needs Attention' else 'secondary' }}">
+                    {{ data.status }}
+                </span>
+            </td>
+            <td>{{ '✅' if data.critical else '' }}</td>
+        </tr>
         {% endfor %}
     </tbody>
 </table>
-<a href="{{ url_for('main.log') }}" class="btn btn-secondary">Back to Log</a>
+{% endif %}
+
+<!-- ===== Если нет ни steps, ни items_data ===== -->
+{% if not inspection.steps and not items_data %}
+<div class="alert alert-info">No detailed items found for this inspection.</div>
+{% endif %}
+
 {% endblock %}

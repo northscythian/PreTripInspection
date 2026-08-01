@@ -9,7 +9,7 @@ from datetime import datetime
 
 inspections_bp = Blueprint('inspections', __name__)
 
-# Обновлённый список пунктов инспекции (15 разделов)
+# Обновлённый список пунктов инспекции (с учётом рекомендаций FMCSA)
 INSPECTION_ITEMS = [
     {'section': '1. Driver Documents', 'items': ['CDL License', 'Medical Card', 'Logbook / ELD']},
     {'section': '2. Emergency Equipment', 'items': ['Fire Extinguisher', 'Triangles (3)', 'Spare Fuses']},
@@ -52,13 +52,11 @@ def new_inspection():
             flash('Please select Driver and Truck', 'danger')
             return redirect(url_for('inspections.new_inspection'))
 
-        # обновляем одометр трака
         truck = Truck.query.get(truck_id)
         if truck and odometer > truck.current_odometer:
             truck.current_odometer = odometer
             db.session.commit()
 
-        # сбор статусов
         flat = flatten_items()
         total_items = len(flat)
         ok_count = 0
@@ -85,7 +83,6 @@ def new_inspection():
         score = round((ok_count / total_items) * 100) if total_items > 0 else 0
         final_status = 'FAIL' if critical_defects > 0 else ('PASS' if score >= 90 else 'REVIEW')
 
-        # создаём инспекцию
         inspection = Inspection(
             inspector=inspector,
             driver_id=driver_id,
@@ -125,7 +122,6 @@ def new_inspection():
                     db.session.add(photo)
             db.session.commit()
 
-        # --- Автоматическое создание задач ТО ---
         check_and_create_tasks(truck)
 
         flash('Inspection saved!', 'success')

@@ -1,7 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <h2>{{ 'Edit' if truck else 'Add' }} Truck</h2>
-<form method="POST" enctype="multipart/form-data">
+<form method="POST" enctype="multipart/form-data" action="{{ url_for('trucks.add_truck' if not truck else 'trucks.edit_truck', id=truck.id if truck else None) }}">
+    <div class="mb-3">
+        <label for="fleet_number" class="form-label">Fleet Number (Internal ID)</label>
+        <input type="text" name="fleet_number" id="fleet_number" class="form-control" value="{{ truck.fleet_number if truck else '' }}">
+    </div>
     <div class="mb-3">
         <label for="plate" class="form-label">Plate *</label>
         <input type="text" name="plate" id="plate" class="form-control" value="{{ truck.plate if truck else '' }}" required>
@@ -21,7 +25,10 @@
     </div>
     <div class="mb-3">
         <label for="reg_photo" class="form-label">Registration Photo</label>
-        <input type="file" name="reg_photo" id="reg_photo" class="form-control">
+        <input type="file" name="reg_photo" id="reg_photo" class="form-control" accept="image/*">
+        {% if truck and truck.reg_photo %}
+            <div class="mt-1"><img src="{{ url_for('static', filename='uploads/' + truck.reg_photo) }}" alt="Current photo" style="max-height:100px;"></div>
+        {% endif %}
     </div>
     <div class="mb-3">
         <label for="notes" class="form-label">Notes</label>
